@@ -244,11 +244,14 @@ body.embed .brand { display: none; }
 }
 body.embed .vars { max-width: 80vw; }
 
-scxml-view::part(controls) { display: none; }
+scxml-view::part(controls),
+scxml-view::part(zoom),
+scxml-view::part(fit),
+scxml-view::part(help) { display: none; }
 
 /*
  * `<scxml-view>`'s shadow `.frame` only has max-height: var(--scxml-height),
- * so on a short chart it shrinks to the diagram height. The camera's viewport
+ * so on a short chart it shrinks to the diagram height. The native viewport
  * must fill the sidebar, otherwise panning down clips at the content bottom.
  */
 scxml-view::part(frame) { height: 100%; }

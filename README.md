@@ -206,8 +206,8 @@ CASCADE_BASE=http://localhost:1880 npm run test:cascade
 |---|---|
 | Node-RED | 5.x（测试服务器 5.0.0，开发环境 5.0.9） |
 | Node.js | ≥ 22.9（推荐 24） |
-| 引擎 | `@tinyactors/scxmljs@0.2.0-dev.0` |
-| 编辑器 | `statechart-kit/vue` 0.16.0（构建期内联） |
+| 引擎 | `@tinyactors/scxmljs@0.5.1` |
+| 编辑器 | `statechart-kit/vue` 0.17.0（构建期内联） |
 | XML | `@xmldom/xmldom` |
 
 已知限制：

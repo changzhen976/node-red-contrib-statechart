@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.10.0 — 2026-12-01
+
+`statechart-kit` 0.17.0 / scxmljs 0.5.1 适配版本。
+
+### Changed
+
+- 直接依赖 `@tinyactors/scxmljs` 升到 `0.5.1`；`statechart-kit` 使用本地
+  `statechart-kit-0.17.0.tgz`（0.17.0 尚未发布 npm）。
+- 只读监控页改用 `<scxml-view>` 原生 zoom/pan/fit；移除旧的 `.diagram`
+  transform camera，避免与官方手势双写。
+- 监控工具栏的缩放/适应/重置映射到官方 `zoom`；原生 nav/help 在监控页隐藏。
+- Node.js 最低版本保持 `>=22.9`（高于 kit 的 `>=22.3`）。
+- 测试镜像/插件目录需同步升级 kit + scxmljs；只升 kit 会出现两套 custom element。
+
 ## 0.9.3 — 2026-11-20
 
 `statechart-kit` 0.16.0 适配版本：完整编辑器新增转移条件 tooltip，并修复监控

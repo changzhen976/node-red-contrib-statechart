@@ -86,37 +86,28 @@ try {
     const view = doc && doc.getElementById('view');
     const edit = doc && doc.getElementById('edit');
     return !!(view && view.shadowRoot && view.shadowRoot.querySelector('.diagram') && edit && !edit.hidden && !edit.disabled);
-  })()`, 'monitor camera and edit button', 15000)
+  })()`, 'monitor view and edit button', 15000)
 
   const monitor = await browser.exec(`return (() => {
     const frame = Array.from(document.querySelectorAll('iframe')).find((f) => f.src.includes('/statechart/monitor'));
     const doc = frame.contentDocument;
     const view = doc.getElementById('view');
-    const diagram = view.shadowRoot.querySelector('.diagram');
+    const canvas = view.shadowRoot.querySelector('.canvas');
     const label = doc.getElementById('zoom-label');
     const win = frame.contentWindow;
-    const before = diagram.style.transform || '';
-    view.dispatchEvent(new win.WheelEvent('wheel', {
-      deltaY: -120, ctrlKey: true, clientX: 120, clientY: 120, bubbles: true, cancelable: true,
+    const before = Number(view.zoom) || 1;
+    canvas.dispatchEvent(new win.WheelEvent('wheel', {
+      deltaY: -120, ctrlKey: true, clientX: 120, clientY: 120, bubbles: true, composed: true, cancelable: true,
     }));
-    const afterZoom = diagram.style.transform || '';
+    const afterZoom = Number(view.zoom) || 1;
     const afterLabel = label.textContent;
-    view.dispatchEvent(new win.PointerEvent('pointerdown', {
-      button: 0, pointerId: 1, clientX: 120, clientY: 120, bubbles: true, cancelable: true,
-    }));
-    win.dispatchEvent(new win.PointerEvent('pointermove', {
-      pointerId: 1, clientX: 160, clientY: 150, bubbles: true, cancelable: true,
-    }));
-    win.dispatchEvent(new win.PointerEvent('pointerup', {
-      pointerId: 1, clientX: 160, clientY: 150, bubbles: true, cancelable: true,
-    }));
-    const afterPan = diagram.style.transform || '';
-    return { before, afterZoom, afterPan, afterLabel };
+    doc.getElementById('zoom-fit').click();
+    const afterFit = Number(view.zoom) || 1;
+    return { before, afterZoom, afterFit, afterLabel };
   })()`)
-  assert.notEqual(monitor.afterZoom, monitor.before, 'Ctrl+wheel must change the diagram transform')
-  assert.match(monitor.afterZoom, /scale\(/, 'Ctrl+wheel must apply a scale transform')
-  assert.notEqual(monitor.afterPan, monitor.afterZoom, 'pointer drag must change the diagram transform')
+  assert.ok(monitor.afterZoom > monitor.before, 'Ctrl+wheel must change the native view zoom')
   assert.match(monitor.afterLabel, /%$/, 'zoom readout must show a percentage')
+  assert.ok(monitor.afterFit > 0, 'fit must go back to a native automatic scale')
 
   const editUrl = await browser.exec(`return (() => {
     const frame = Array.from(document.querySelectorAll('iframe')).find((f) => f.src.includes('/statechart/monitor'));

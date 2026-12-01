@@ -1,5 +1,3 @@
-import { createCamera } from './camera.mjs';
-
 const pagePath = window.location.pathname.replace(/\/monitor\/?$/, '/')
 const apiBase = `${pagePath}api/machines`
 const capabilityToken = new URLSearchParams(window.location.search).get('token') || ''
@@ -38,17 +36,26 @@ function setZoomLabel(scale) {
   if (zoomLabel.textContent !== text) zoomLabel.textContent = text
 }
 
-const camera = createCamera(view, { onChange: setZoomLabel })
-let cameraReady = false
-let fallbackZoom = 1
+// 0.5.x 的 <scxml-view> 自带 zoom/pan/fit；监控页只映射工具栏按钮，
+// 不再自己改写 shadow `.diagram` 的 transform（否则会和原生手势双写）。
+function syncZoom() {
+  setZoomLabel(Number(view.zoom) || 1)
+}
 
-// The old renderer structure is kept as a safety net: if `<scxml-view>` no
-// longer exposes `.canvas` / `.diagram`, the buttons fall back to CSS zoom
-// instead of doing nothing.
-function fallbackZoomBy(factor) {
-  fallbackZoom = Math.min(3, Math.max(0.3, fallbackZoom * factor))
-  view.style.zoom = String(fallbackZoom)
-  setZoomLabel(fallbackZoom)
+function zoomBy(factor) {
+  const current = Number(view.zoom) || 1
+  view.zoom = Math.min(4, Math.max(0.15, current * factor))
+  setZoomLabel(view.zoom)
+}
+
+function fitZoom() {
+  view.zoom = null
+  requestAnimationFrame(syncZoom)
+}
+
+function resetZoom() {
+  view.zoom = 1
+  setZoomLabel(1)
 }
 
 function canOpenEditor() {
@@ -82,37 +89,25 @@ if (editButton && canEdit) {
 
 if (zoomIn) {
   zoomIn.addEventListener('click', () => {
-    if (cameraReady) camera.zoomBy(1.25)
-    else fallbackZoomBy(1.25)
+    zoomBy(1.25)
   })
 }
 
 if (zoomOut) {
   zoomOut.addEventListener('click', () => {
-    if (cameraReady) camera.zoomBy(1 / 1.25)
-    else fallbackZoomBy(1 / 1.25)
+    zoomBy(1 / 1.25)
   })
 }
 
 if (zoomFit) {
   zoomFit.addEventListener('click', () => {
-    if (cameraReady) camera.fit()
-    else {
-      fallbackZoom = 1
-      view.style.zoom = '1'
-      setZoomLabel(1)
-    }
+    fitZoom()
   })
 }
 
 if (zoomReset) {
   zoomReset.addEventListener('click', () => {
-    if (cameraReady) camera.reset()
-    else {
-      fallbackZoom = 1
-      view.style.zoom = '1'
-      setZoomLabel(1)
-    }
+    resetZoom()
   })
 }
 
@@ -263,8 +258,13 @@ async function loadMachines() {
 view.addEventListener('scxml-load', () => {
   emptyEl.hidden = true
   view.hidden = false
+  requestAnimationFrame(syncZoom)
   if (lastState) applyState(lastState)
 })
+
+// 原生手势没有 zoom 事件；wheel/pointerup 后同步工具栏读数。
+view.addEventListener('wheel', syncZoom, { passive: true })
+view.addEventListener('pointerup', syncZoom, { passive: true })
 
 view.addEventListener('scxml-error', (event) => {
   const detail = event.detail || {}
@@ -286,7 +286,6 @@ document.addEventListener('visibilitychange', () => {
 
 customElements.whenDefined('scxml-view')
   .then(() => {
-    cameraReady = camera.attach()
     return loadMachines()
   })
   .catch((err) => {
