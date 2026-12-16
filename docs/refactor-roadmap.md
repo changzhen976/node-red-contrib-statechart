@@ -407,3 +407,26 @@ STATECHART_BROWSER=1 GECKODRIVER=... NODERED_URL=http://localhost:1880/ npm run 
 - 浏览器套件仍依赖外部 Firefox/geckodriver，不进入每次 PR 的 CI；已由
   `live-e2e` 每周/手动运行；
 - `<scxml-view>` 对 parallel 下直接挂 history 的上游布局限制（KIT-002/005）未变。
+
+
+## 17. Kit 0.18.3 / scxmljs 0.6.0 适配计划（2026-12-16）
+
+下一轮插件升级目标：
+
+- `statechart-kit`：0.17.0 → 0.18.3
+- `@tinyactors/scxmljs`：0.5.1 → 0.6.0
+- 插件版本：0.10.0 → 0.11.0
+
+计划、影响矩阵、功能开关决定、测试清单和注意事项已写入
+[Kit 0.18.3 适配计划](kit-0.18.3-adaptation-plan.md)。
+
+核心决定：
+
+- 全页编辑器保留现有 features，新增 `nativeStateHelp: true`；
+- `canvasEventForms` 保持关闭；
+- 监控页保留现有自定义 `view.zoom` 工具栏，不切换为完全原生工具栏；
+- 删除已无运行时引用的 `monitor/camera.mjs` 及对应测试/build 复制项；
+- 监控页 help/description 不在本轮范围内；
+- 预计工作量 1–1.5 人日（不含可选扩展）。
+
+当前状态：**仅计划，未开始依赖升级和测试服务器部署**。
