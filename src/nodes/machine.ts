@@ -1,6 +1,6 @@
 import { EventBus, type MachineErrorLocation, type MachineStateEvent } from '../runtime/bus'
 import { getDomParser } from '../runtime/dom'
-import { normalizeDoc, serializeChecked, serializeToDisplayScxml, type ProjectDoc } from 'statechart-kit'
+import { normalizeDoc, serializeChecked, serializeToDisplayScxml, stateDescriptions, type ProjectDoc } from 'statechart-kit'
 import { SessionRunner, validateScxml, type EngineMode } from 'statechart-kit/engine'
 import { runtimeStatus, runtimeT } from '../runtime/i18n'
 
@@ -51,17 +51,23 @@ interface ResolvedMachineSource {
 }
 
 /** Prefer ProjectDoc JSON (`doc`) and fall back to legacy raw `source`. */
-function resolveMachineSource(node: any): ResolvedMachineSource {
+function parseMachineDoc(node: any): ProjectDoc | null {
   const docText = typeof node.doc === 'string' ? node.doc.trim() : ''
-  if (docText) {
-    let parsed: ProjectDoc
-    try {
-      parsed = JSON.parse(docText) as ProjectDoc
-    } catch (err) {
-      throw new Error(`doc is not valid JSON: ${err instanceof Error ? err.message : String(err)}`)
-    }
-    const doc = normalizeDoc(parsed)
-    if (!doc.states.length) throw new Error('doc has no states')
+  if (!docText) return null
+  let parsed: ProjectDoc
+  try {
+    parsed = JSON.parse(docText) as ProjectDoc
+  } catch (err) {
+    throw new Error(`doc is not valid JSON: ${err instanceof Error ? err.message : String(err)}`)
+  }
+  const doc = normalizeDoc(parsed)
+  if (!doc.states.length) throw new Error('doc has no states')
+  return doc
+}
+
+function resolveMachineSource(node: any): ResolvedMachineSource {
+  const doc = parseMachineDoc(node)
+  if (doc) {
     return {
       xml: serializeChecked(doc),
       displayXml: serializeToDisplayScxml(doc),
@@ -115,6 +121,14 @@ export function registerMachine(RED: any): void {
         return resolveMachineSource(node).displayXml
       } catch {
         return node.source || ''
+      }
+    }
+    node.getStateDescriptions = function getStateDescriptions(): Record<string, string> | undefined {
+      try {
+        const doc = parseMachineDoc(node)
+        return doc ? stateDescriptions(doc) : undefined
+      } catch {
+        return undefined
       }
     }
     machines.set(node.id, node)

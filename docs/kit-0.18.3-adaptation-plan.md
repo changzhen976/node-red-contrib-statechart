@@ -1,11 +1,11 @@
 # Kit 0.18.3 / scxmljs 0.6.0 适配计划
 
-> 状态：**待实施（仅计划）**
-> 宿主：`@changzhen976/node-red-contrib-statechart@0.10.0`
-> 当前依赖：`statechart-kit@0.17.0` + `@tinyactors/scxmljs@0.5.1`
-> 目标依赖：`statechart-kit@0.18.3` + `@tinyactors/scxmljs@0.6.0`
+> 状态：**已实施并部署到 HA 测试服务，待手动验收（未发布、未推送）**
+> 宿主：`@changzhen976/node-red-contrib-statechart@0.11.0`
+> 原依赖：`statechart-kit@0.17.0` + `@tinyactors/scxmljs@0.5.1`
+> 当前依赖：`statechart-kit@0.18.3`（npm）+ `@tinyactors/scxmljs@0.6.0`
 > 目标插件版本：`0.11.0`
-> 预估工作量：**1–1.5 人日**（不含可选的监控页 help/description 或全原生工具栏改造）
+> 预估工作量：**1–1.5 人日 + 追加监控页 help 约 0.25 人日**（不含全原生工具栏改造）
 
 ---
 
@@ -25,7 +25,7 @@
 | 范围 | 影响 | 处理 |
 | --- | --- | --- |
 | 全页编辑器 | kit 0.18.3 增加 `StateNode.description`、`nativeStateHelp`、`canvasEventForms`、0.6 观察事件 | 现有 feature flags 保留；建议打开 `nativeStateHelp` |
-| 监控页 | 使用原生 `<scxml-view>` + 自定义 `view.zoom` 工具栏 | 保留自定义工具栏；不改 transform；删除旧 camera |
+| 监控页 | 使用原生 `<scxml-view>` + 自定义 `view.zoom` 工具栏 | 保留自定义工具栏；不改 transform；删除旧 camera；追加启用 `?` help/description |
 | `monitor/camera.mjs` | 运行时已不再引用，只剩测试和 esbuild 复制 | 删除文件、测试和复制项 |
 | 运行时节点 | `SessionRunner` 事件为增量扩展；`serializeToDisplayScxml` 兼容 | 不需要改节点契约，跑现有测试 |
 | 直接依赖 | 宿主直接依赖 `@tinyactors/scxmljs` | 必须同步升到 `0.6.0`，避免两套 view/layout |
@@ -77,12 +77,16 @@ canvasEventForms: false
 - 按钮映射 `view.zoom`，原生 pan/zoom 仍由 `<scxml-view>` 负责；
 - 侧栏窄屏下比原生 hover 工具条更易用。
 
-**不做**：
+**保持不做**：
 
 - 不在本轮把监控页切换成完全原生 zoom/fit 工具栏；
-- 不在本轮给监控页增加 `?` help/description；
-- 因为监控页只有部署版 XML，没有 `docSnapshot.description`；若未来需要，需扩展
-  monitor API 或 graph 响应，再接入 `view.descriptions`（额外 0.5–1 人日）。
+
+**追加启用 `?` help/description（2026-12-16 维护者要求）**：
+
+- 新增 `GET /statechart/api/machines/:id/descriptions`，返回
+  `stateDescriptions(doc)` 映射；
+- 监控页加载时设置 `<scxml-view>.descriptions`，并移除隐藏
+  `::part(help)` 的 CSS；legacy source 继续由状态前的 XML 注释提供描述。
 
 ### 清理
 
@@ -101,7 +105,8 @@ canvasEventForms: false
 | P0-4 | 单测、类型、Node 22.9、`check:kit`、`release:check` | `npm run verify:all` | 0.25d |
 | P0-5 | Firefox 浏览器回归 + Node-RED 临时实例 live 套件；必要时修 selector/时序 | `test:browser`、`test:p4`、`test:e2e`、`test:live` | 0.25d |
 | P0-6 | 更新 Node-RED 测试服务器插件并验证 monitor/editor | plugin 目录备份、重启、浏览器检查 | 0.25d |
-| **合计** | **推荐范围** | | **约 1–1.5d** |
+| P1-1 | 追加监控页 help/description：描述 API、monitor 接入、解除 help 隐藏、测试 | `src/nodes/machine.ts`、`src/runtime/monitor.ts`、`monitor/monitor.js`、`monitor/monitor.css`、测试 | 追加约 0.25d |
+| **合计** | **推荐范围 + 追加 help** | | **约 1.25–1.75d** |
 
 ## 5. 验证清单
 
@@ -160,18 +165,35 @@ npm run test:live
 
 ## 7. 完成定义（DoD）
 
-- [ ] `package.json`/lock 为 `statechart-kit@0.18.3` + `@tinyactors/scxmljs@0.6.0`
-- [ ] 插件版本更新到 `0.11.0`，CHANGELOG/README/NOTICE 同步
-- [ ] 编辑器 `nativeStateHelp: true`，`canvasEventForms` 保持关闭
-- [ ] `monitor/camera.mjs`、测试和 build 复制项已移除
-- [ ] `typecheck`、单测、Node 22.9、`check:kit`、`release:check` 通过
-- [ ] 浏览器 smoke/P4/E2E/live 通过（Firefox + 临时/运行中 Node-RED）
-- [ ] Node-RED 测试服务器已验证，旧 plugin 有回滚备份
-- [ ] `docs` 本计划状态、CHANGELOG 与最终版本对应
+- [x] `package.json`/lock 为 `statechart-kit@0.18.3` + `@tinyactors/scxmljs@0.6.0`
+- [x] 插件版本更新到 `0.11.0`，CHANGELOG/README/NOTICE 同步
+- [x] 编辑器 `nativeStateHelp: true`，`canvasEventForms` 保持关闭
+- [x] `monitor/camera.mjs`、测试和 build 复制项已移除
+- [x] `typecheck`、单测、Node 22.9、`check:kit`、`release:check` 通过
+- [x] 浏览器 smoke/P4/E2E/live 通过（Firefox + 临时/运行中 Node-RED）
+- [x] Node-RED 测试服务器已验证，旧 plugin 有回滚备份
+- [x] `docs` 本计划状态、CHANGELOG 与最终版本对应
+
+### 实施记录（2026-12-16）
+
+- kit 已从 npm 安装 `0.18.3`，不再使用 vendored tarball；`statechart-kit` 回到
+  `devDependencies`，`check-kit.mjs` 期望版本同步为 `0.18.3`。
+- 测试服务器 `homeassistant` 的 `nodered` 容器已更新到插件 `0.11.0`；
+  旧插件完整备份在 `~/docker/nodered/plugins/node-red-contrib-statechart.prev-before-kit0.18.3-20261216`。
+- 追加监控页 help/description 后重新部署；本次备份在
+  `~/docker/nodered/plugins/node-red-contrib-statechart.prev-before-monitor-help-20261216`。
+- 测试服务器 10 台状态机已补充描述文本（5 台 ProjectDoc 写
+  `StateNode.description`，5 台 legacy source 写状态前 XML 注释）；
+  flows 备份在 `~/docker/nodered/data/flows.json.bak-before-state-descriptions-20261216`。
+- 验证：`verify:all`（含 Node 22.9）、`test:live`（smoke / P4 / E2E / cascade）、
+  对运行中测试服务器的只读 `test:browser` 均通过；全页编辑器 `chart-host`
+  不带 `help-hidden`，确认 `nativeStateHelp` 已开启。
+- 监控页验证：`/descriptions` 返回 ProjectDoc 描述，`?` 按钮可见，点击后
+  help popover 显示状态描述与转移；Traffic Light 的 XML 注释描述同样可见。
+- 未执行 npm 发布、未执行 git 推送；等待维护者手动测试验收。
 
 ## 8. 不在本轮范围
 
-- 监控页接入 help/description；
 - 监控页切换到完全原生 zoom/fit 工具栏；
 - KIT-002 上游 fork/patch；
 - Node-RED 生产发布（是否发布、发布时间由维护者决定）。

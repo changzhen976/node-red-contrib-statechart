@@ -29,6 +29,8 @@ const mounted = mountEditor('#app', {
     structure: true,
     canvas: true,
     canvasTransitionTooltip: true,
+    nativeStateHelp: true,
+    canvasEventForms: false,
     properties: true,
     structuredActions: true,
     variables: true,

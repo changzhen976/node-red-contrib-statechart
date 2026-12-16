@@ -68,7 +68,7 @@ const DOC_TRAFFIC = JSON.stringify({
   initial: 'u1',
   datamodel: [{ id: 'cycles', expr: '0' }],
   states: [
-    { uid: 'u1', id: 'red', label: 'red', kind: 'atomic', parent: null, entryActions: ['assign cycles = cycles + 1'], exitActions: [] },
+    { uid: 'u1', id: 'red', label: 'red', kind: 'atomic', parent: null, description: '红灯：等待 next 事件', entryActions: ['assign cycles = cycles + 1'], exitActions: [] },
     { uid: 'u2', id: 'green', label: 'green', kind: 'atomic', parent: null, entryActions: [], exitActions: [] },
   ],
   transitions: [
@@ -303,6 +303,9 @@ test('exposes the read-only monitor page and API', async () => {
     const graph = await helper.request().get('/statechart/api/machines/conf1/graph' + query).expect(200)
     assert.match(graph.text, /<scxml[\s>]/)
 
+    const descriptions = await helper.request().get('/statechart/api/machines/conf1/descriptions' + query).expect(200)
+    assert.deepEqual(descriptions.body, { descriptions: {} })
+
     await helper.request().get('/statechart/monitor').expect(401)
     const page = await helper.request().get('/statechart/monitor' + query).expect(200)
     assert.match(page.text, /<base href="\/statechart\/assets\/">/)
@@ -365,6 +368,23 @@ test('internal-only events ignore external input and stay out of the monitor gra
     // A public event whose action raises ping reaches b through the internal event.
     helper.getNode('hub').receive({ topic: 'arm' })
     await waitFor(() => sinkMessages('s1').some((m) => m.payload === 'b'), 'raised ping target')
+  } finally {
+    await unloadFlow()
+  }
+})
+
+test('serves state descriptions for the monitor help button', async () => {
+  await loadFlow(flowForDoc(DOC_TRAFFIC))
+  try {
+    await waitFor(() => sinkMessages('s1').length > 0, 'doc initial state')
+    const token = await monitorToken()
+
+    await helper.request().get('/statechart/api/machines/conf1/descriptions').expect(401)
+    const response = await helper.request()
+      .get('/statechart/api/machines/conf1/descriptions?token=' + token)
+      .expect(200)
+    assert.equal(response.body.descriptions.red, '红灯：等待 next 事件')
+    assert.equal(response.body.descriptions.green, undefined)
   } finally {
     await unloadFlow()
   }

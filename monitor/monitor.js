@@ -165,14 +165,16 @@ function clearHighlight() {
 
 async function loadGraph() {
   if (!selectedId) return
-  const [state, graph] = await Promise.all([
+  const [state, graph, descriptionResponse] = await Promise.all([
     json(`${apiBase}/${encodeURIComponent(selectedId)}`),
     text(`${apiBase}/${encodeURIComponent(selectedId)}/graph`),
+    json(`${apiBase}/${encodeURIComponent(selectedId)}/descriptions`),
   ])
   lastVersion = state.version
   lastState = state
   emptyEl.hidden = true
   view.hidden = false
+  view.descriptions = descriptionResponse.descriptions || undefined
   view.source = graph
   applyState(state)
 }

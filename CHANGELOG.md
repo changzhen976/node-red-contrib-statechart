@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.11.0 — 2026-12-16
+
+`statechart-kit` 0.18.3 / scxmljs 0.6.0 适配版本（待发布）。
+
+### Changed
+
+- 依赖 `statechart-kit` 从本地 `0.17.0` tarball 改为 npm `0.18.3`，并移回
+  `devDependencies`（构建期内联，不进入运行时依赖）。
+- 直接依赖 `@tinyactors/scxmljs` 升到 `0.6.0`，与 kit 依赖保持一致。
+- 完整编辑器开启 `features.nativeStateHelp`，状态 `?` 帮助显示
+  `StateNode.description`；`canvasEventForms` 保持关闭。
+- 只读监控页启用原生 `?` 帮助：新增
+  `GET /statechart/api/machines/:id/descriptions`，把 ProjectDoc 的
+  `StateNode.description` 传给 `<scxml-view>.descriptions`；legacy SCXML
+  仍回退到状态前的 XML 注释。监控页不再隐藏原生 `::part(help)`。
+- 文档与第三方许可中的内置版本更新到 `statechart-kit@0.18.3`。
+
+### Removed
+
+- 删除已无运行时引用的 `monitor/camera.mjs`、`test/camera.test.cjs` 及构建
+  复制项；监控页继续使用 `<scxml-view>` 原生 zoom/pan 与自定义 `view.zoom`
+  工具栏。
+
 ## 0.10.0 — 2026-12-01
 
 `statechart-kit` 0.17.0 / scxmljs 0.5.1 适配版本。

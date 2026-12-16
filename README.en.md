@@ -207,8 +207,8 @@ See [`examples/README.md`](examples/README.md).
 |---|---|
 | Node-RED | 5.x (test server 5.0.0, dev 5.0.9) |
 | Node.js | ≥ 22.9 (24 recommended) |
-| Engine | `@tinyactors/scxmljs@0.2.0-dev.0` |
-| Editor | `statechart-kit/vue` 0.16.0 (bundled at build time) |
+| Engine | `@tinyactors/scxmljs@0.6.0` |
+| Editor | `statechart-kit/vue` 0.18.3 (bundled at build time) |
 | XML | `@xmldom/xmldom` |
 
 Known limits:
@@ -216,7 +216,7 @@ Known limits:
 - One Hub per state chart;
 - Cross-tab machines need `link` nodes or must stay in one tab;
 - `<scxml-view>` has upstream layout limits for history directly under parallel;
-- The English UI covers the toolbar, structure/property labels, buttons and validation diagnostics; a few deep controls are still hardcoded in Chinese by kit 0.16.0;
+- The English UI covers the toolbar, structure/property labels, buttons and validation diagnostics; a few deep controls are still hardcoded in Chinese by kit;
 - Guarded transitions between the same states may still overlap in complex charts.
 
 ## Development

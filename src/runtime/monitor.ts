@@ -11,6 +11,7 @@ interface MonitorMachine {
   monitorShowVars: boolean
   isRunning(): boolean
   getGraphSource(): string
+  getStateDescriptions(): Record<string, string> | undefined
   getCurrentState(): {
     states: string[]
     vars: Record<string, unknown>
@@ -142,6 +143,18 @@ export function registerMonitor(RED: any): void {
     res.set('Cache-Control', 'no-store')
     res.set('X-Statechart-Version', machine.graphVersion)
     res.type('application/xml').send(machine.getGraphSource())
+  })
+
+  RED.httpAdmin.get('/statechart/api/machines/:id/descriptions', requireToken, (req: any, res: any) => {
+    const machine = getMachine(req.params.id) as MonitorMachine | undefined
+    if (!machine) {
+      res.status(404).json({ error: 'machine not found' })
+      return
+    }
+    res.set('Cache-Control', 'no-store')
+    res.json({
+      descriptions: machine.getStateDescriptions() ?? {},
+    })
   })
 
   RED.httpAdmin.get('/statechart/assets/*', (req: any, res: any) => {

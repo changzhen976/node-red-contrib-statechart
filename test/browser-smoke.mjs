@@ -109,6 +109,21 @@ try {
   assert.match(monitor.afterLabel, /%$/, 'zoom readout must show a percentage')
   assert.ok(monitor.afterFit > 0, 'fit must go back to a native automatic scale')
 
+  const help = await browser.exec(`return (() => {
+    const frame = Array.from(document.querySelectorAll('iframe')).find((f) => f.src.includes('/statechart/monitor'));
+    const doc = frame.contentDocument;
+    const view = doc.getElementById('view');
+    const button = view.shadowRoot.querySelector('button.help');
+    if (!button) return { found: false };
+    const visible = button.getClientRects().length > 0;
+    button.click();
+    const popover = view.shadowRoot.querySelector('.help-popover');
+    return { found: true, visible, open: !!popover && !popover.hidden };
+  })()`)
+  assert.equal(help.found, true, 'monitor should render per-state help buttons')
+  assert.equal(help.visible, true, 'monitor must show the native help button')
+  assert.equal(help.open, true, 'clicking help should open the native help popover')
+
   const editUrl = await browser.exec(`return (() => {
     const frame = Array.from(document.querySelectorAll('iframe')).find((f) => f.src.includes('/statechart/monitor'));
     const doc = frame.contentDocument;

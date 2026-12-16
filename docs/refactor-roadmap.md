@@ -1,8 +1,8 @@
 # 重构路线：以 statechart-kit 为核心
 
-> 状态：M0–M5 完成；0.7.0 已发布；0.9.2 已发布（2026-11-14，含 kit 0.15.1、P1 错误细分与托盘预检）；0.9.3 已发布（2026-11-20，kit 0.16 tooltip + 监控 fit/侧栏高度修复）
-> 目标版本：`0.9.3`
-> 核心依赖：`statechart-kit@0.16.0`（2026-11-19 升级；0.15.1 → 0.16）
+> 状态：M0–M5 完成；0.9.3 已发布（2026-11-20，kit 0.16 tooltip + 监控 fit/侧栏高度修复）；0.11.0 适配完成（2026-12-16，kit 0.18.3 / scxmljs 0.6.0，待发布）
+> 目标版本：`0.11.0`
+> 核心依赖：`statechart-kit@0.18.3`（2026-12-16 从 npm 升级；0.17.0 → 0.18.3）
 > 关联文档：[完整编辑器设计](p4-standalone-editor.md)（历史方案）、[资源消耗评估](resource-profile.md)、[Kit 需求记录](kit-requirements.md)
 > 适用范围：运行时、编辑器、构建与发布
 
@@ -426,7 +426,8 @@ STATECHART_BROWSER=1 GECKODRIVER=... NODERED_URL=http://localhost:1880/ npm run 
 - `canvasEventForms` 保持关闭；
 - 监控页保留现有自定义 `view.zoom` 工具栏，不切换为完全原生工具栏；
 - 删除已无运行时引用的 `monitor/camera.mjs` 及对应测试/build 复制项；
-- 监控页 help/description 不在本轮范围内；
-- 预计工作量 1–1.5 人日（不含可选扩展）。
+- 追加监控页 help/description：新增描述 API，monitor 接入 `view.descriptions`，
+  解除原生 `?` 帮助隐藏；legacy source 使用 XML 注释描述；
+- 预计工作量 1–1.5 人日，追加监控页 help 约 +0.25 人日。
 
-当前状态：**仅计划，未开始依赖升级和测试服务器部署**。
+当前状态：**已实施并部署到 HA 测试服务，待手动验收；未发布、未推送**。
