@@ -1,6 +1,6 @@
 # Kit 0.18.3 / scxmljs 0.6.0 适配计划
 
-> 状态：**已实施并部署到 HA 测试服务，待手动验收（未发布、未推送）**
+> 状态：**已实施并提交（`334ea4d`），已部署 HA 测试服务；待推送、打 tag 与发布**
 > 宿主：`@changzhen976/node-red-contrib-statechart@0.11.0`
 > 原依赖：`statechart-kit@0.17.0` + `@tinyactors/scxmljs@0.5.1`
 > 当前依赖：`statechart-kit@0.18.3`（npm）+ `@tinyactors/scxmljs@0.6.0`
@@ -29,7 +29,7 @@
 | `monitor/camera.mjs` | 运行时已不再引用，只剩测试和 esbuild 复制 | 删除文件、测试和复制项 |
 | 运行时节点 | `SessionRunner` 事件为增量扩展；`serializeToDisplayScxml` 兼容 | 不需要改节点契约，跑现有测试 |
 | 直接依赖 | 宿主直接依赖 `@tinyactors/scxmljs` | 必须同步升到 `0.6.0`，避免两套 view/layout |
-| Kit 依赖 | 当前 vendored tarball | 更新为 `statechart-kit-0.18.3.tgz`；kit npm 发布后也可改 npm 版本 |
+| Kit 依赖 | 当前 vendored tarball | 改为 npm `statechart-kit@0.18.3`（构建期内联），移除旧 vendored tgz |
 | 布局 | 0.6.0 标签/边位置、面积变化 | 重跑 monitor/editor 浏览器回归和窄侧栏 fit 检查 |
 | KIT-002 | parallel 直接挂 history 仍可能崩 | 已接受的上游限制；不 fork，不做本轮修复 |
 
@@ -99,7 +99,7 @@ canvasEventForms: false
 
 | ID | 任务 | 文件 | 估时 |
 | --- | --- | --- | ---: |
-| P0-1 | kit tarball + scxmljs 版本、lock、插件版本 `0.11.0`、CHANGELOG/NOTICE/第三方许可 | `package.json`、`package-lock.json`、`statechart-kit-0.18.3.tgz`、`CHANGELOG.md`、`NOTICE`、`THIRD_PARTY_LICENSES.md` | 0.25d |
+| P0-1 | kit npm 版本 + scxmljs 版本、lock、插件版本 `0.11.0`、CHANGELOG/NOTICE/第三方许可 | `package.json`、`package-lock.json`、`CHANGELOG.md`、`NOTICE`、`THIRD_PARTY_LICENSES.md` | 0.25d |
 | P0-2 | 编辑器开启 `nativeStateHelp: true`，补/跑 feature 开关验证 | `editor-page/main.ts`、浏览器/单测 | 0.25d |
 | P0-3 | 删除旧 camera，调整 build 复制列表和测试 | `monitor/camera.mjs`、`test/camera.test.cjs`、`esbuild.config.mjs` | 0.25d |
 | P0-4 | 单测、类型、Node 22.9、`check:kit`、`release:check` | `npm run verify:all` | 0.25d |
@@ -190,7 +190,9 @@ npm run test:live
   不带 `help-hidden`，确认 `nativeStateHelp` 已开启。
 - 监控页验证：`/descriptions` 返回 ProjectDoc 描述，`?` 按钮可见，点击后
   help popover 显示状态描述与转移；Traffic Light 的 XML 注释描述同样可见。
-- 未执行 npm 发布、未执行 git 推送；等待维护者手动测试验收。
+- 代码评审清理：`getStateDescriptions` 复用 `parseMachineDoc`，删除未使用的
+  descriptions 响应 `version` 字段，并移除仓库中的旧 `statechart-kit-0.17.0.tgz`。
+- 已提交 `334ea4d`；未执行推送、打 tag 与 npm 发布。
 
 ## 8. 不在本轮范围
 

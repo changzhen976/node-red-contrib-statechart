@@ -1,6 +1,6 @@
 # 重构路线：以 statechart-kit 为核心
 
-> 状态：M0–M5 完成；0.9.3 已发布（2026-11-20，kit 0.16 tooltip + 监控 fit/侧栏高度修复）；0.11.0 适配完成（2026-12-16，kit 0.18.3 / scxmljs 0.6.0，待发布）
+> 状态：M0–M5 完成；0.9.3 已发布（2026-11-20，kit 0.16 tooltip + 监控 fit/侧栏高度修复）；0.11.0 适配完成并提交（2026-12-16，kit 0.18.3 / scxmljs 0.6.0，已部署 HA 测试服务，待推送/发布）
 > 目标版本：`0.11.0`
 > 核心依赖：`statechart-kit@0.18.3`（2026-12-16 从 npm 升级；0.17.0 → 0.18.3）
 > 关联文档：[完整编辑器设计](p4-standalone-editor.md)（历史方案）、[资源消耗评估](resource-profile.md)、[Kit 需求记录](kit-requirements.md)
@@ -430,4 +430,4 @@ STATECHART_BROWSER=1 GECKODRIVER=... NODERED_URL=http://localhost:1880/ npm run 
   解除原生 `?` 帮助隐藏；legacy source 使用 XML 注释描述；
 - 预计工作量 1–1.5 人日，追加监控页 help 约 +0.25 人日。
 
-当前状态：**已实施并部署到 HA 测试服务，待手动验收；未发布、未推送**。
+当前状态：**已实施并提交（`334ea4d`），已部署 HA 测试服务；待推送、打 tag 与发布**。

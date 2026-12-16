@@ -1,6 +1,6 @@
 # 文档索引
 
-> 更新：2026-12-16 · 当前版本：`0.11.0`（待发布，已部署 HA 测试服务）
+> 更新：2026-12-16 · 当前版本：`0.11.0`（已提交，待推送/发布；已部署 HA 测试服务）
 > 0.11.0 集成 `statechart-kit@0.18.3` / scxmljs `0.6.0`；历史变更见 [`CHANGELOG.md`](../CHANGELOG.md)。
 
 ## 用户文档
@@ -23,13 +23,13 @@
 | [发布流程](releasing.md) | 版本收尾、验证门禁、npm 发布、tag、测试服务器重部署与回滚 | 当前（手动兜底） |
 | [GitHub Actions 自动发布](github-actions-release.md) | Trusted Publishing、tag 触发、dry run、失败重试与验证 | 当前（推荐） |
 | [0.9.3 发布说明](release-0.9.3.md) | 0.9.3 亮点、兼容性、验证矩阵与发布记录 | 已发布 |
-| [重构路线](refactor-roadmap.md) | 以 `statechart-kit` 为核心的迁移记录、验收与发布状态 | 当前（0.9.3 准备） |
+| [重构路线](refactor-roadmap.md) | 以 `statechart-kit` 为核心的迁移记录、验收与发布状态 | 当前（0.11.0 已提交，待发布） |
 | [资源消耗评估](resource-profile.md) | tarball、浏览器资源、服务端内存/CPU | 当前（2026-11-11 复测） |
 | [完整编辑器宿主](../editor-page/README.md) | `mountEditor` + postMessage adapter、关闭/保存约定 | 当前 |
 | [Kit 需求记录](kit-requirements.md) | 左栏滚动、parallel/history 布局、重复布线、SCXML 导入能力等待修项 | 当前（KIT-001/003/004 已修复；KIT-002/005 待 scxmljs） |
 | [Kit 0.13 适配计划](kit-0.13-adaptation-plan.md) | 0.11 → 0.13 的影响矩阵、工作分解、估时与风险 | **历史，已被 0.15/0.16 取代** |
 | [Kit 0.15 适配评估](kit-0.15-adaptation-plan.md) | 0.13.1 → 0.15 的破坏性变更、工作分解与 4–5 人日评估 | **已实施（0.9.2）；0.16 跟进在 0.9.3** |
-| [Kit 0.18.3 适配计划](kit-0.18.3-adaptation-plan.md) | 0.17.0 → 0.18.3 / scxmljs 0.6.0 的影响矩阵、功能设置、工作分解与注意事项 | **已实施（含监控页 help 追加），待手动验收（未发布）** |
+| [Kit 0.18.3 适配计划](kit-0.18.3-adaptation-plan.md) | 0.17.0 → 0.18.3 / scxmljs 0.6.0 的影响矩阵、功能设置、工作分解与注意事项 | **已实施（含监控页 help 追加）并提交，待推送/发布** |
 | [P4 设计（历史）](p4-standalone-editor.md) | 0.2.0 之前的 donor SPA 方案 | **历史，不要按本文操作** |
 
 ## 历史与宣传材料

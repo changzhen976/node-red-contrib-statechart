@@ -23,6 +23,14 @@
   复制项；监控页继续使用 `<scxml-view>` 原生 zoom/pan 与自定义 `view.zoom`
   工具栏。
 
+### Tests
+
+- `npm run verify:all` 通过（typecheck、单测、Node 22.9、`check:kit`、
+  `release:check`）。
+- `npm run test:live` 通过（browser smoke、P4、server E2E、cascade）。
+- HA 测试服务器浏览器验证通过；监控页 `?` 帮助、ProjectDoc 描述与 legacy
+  XML 注释描述均已实测。
+
 ## 0.10.0 — 2026-12-01
 
 `statechart-kit` 0.17.0 / scxmljs 0.5.1 适配版本。
